@@ -259,6 +259,14 @@ export default function App() {
 
           {route === 'about' && <AboutView />}
         </main>
+
+        <footer className="bg-white border-t border-slate-200 px-4 sm:px-6 py-4 text-center text-xs text-slate-600">
+          <div className="max-w-[1400px] mx-auto">
+            Created and developed by{' '}
+            <span className="font-semibold text-[#0F2942]">Dr. Sathish Vilvanathan</span>, Assistant
+            Professor, Department of Chemistry, Agni College of Technology, Chennai
+          </div>
+        </footer>
       </div>
     </div>
   );
