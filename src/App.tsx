@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { interpretPTAlkalinity } from './chemistry/alkalinityCalculations';
 import { formatFixed, roundTo } from './chemistry/units';
 import { storageService } from './services/storageService';
+import { sessionManager } from './services/sessionManager';
+import { LabUserSession } from './types/userTypes';
 import {
   AcidityProtocolConfig,
   ExperimentHistoryEntry,
@@ -13,6 +15,7 @@ import {
 import { AcidityTrial, AlkalinityTrial, HardnessTrial } from './types/observationTypes';
 import { Sidebar } from './components/Sidebar';
 import { Header } from './components/Header';
+import { WelcomePage } from './components/WelcomePage';
 import { Dashboard } from './components/Dashboard';
 import { AcidityExperiment } from './experiments/AcidityExperiment';
 import { AlkalinityExperiment } from './experiments/AlkalinityExperiment';
@@ -24,6 +27,9 @@ import { LearningResources } from './components/LearningResources';
 import { AboutView } from './components/AboutView';
 
 export default function App() {
+  const [userSession, setUserSession] = useState<LabUserSession | null>(() =>
+    sessionManager.getSession()
+  );
   const [route, setRoute] = useState<NavRoute>('dashboard');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -49,6 +55,26 @@ export default function App() {
   const handleUpdateProfile = (next: StudentProfile) => {
     setProfile(next);
     storageService.saveStudentProfile(next);
+  };
+
+  const handleAuthenticated = (session: LabUserSession) => {
+    sessionManager.saveSession(session);
+    setUserSession(session);
+    setProfile((prev) => {
+      const updated: StudentProfile = { ...prev, name: session.fullName };
+      storageService.saveStudentProfile(updated);
+      return updated;
+    });
+    setRoute('dashboard');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleLogout = () => {
+    sessionManager.clearSession();
+    setUserSession(null);
+    setMobileMenuOpen(false);
+    setRoute('dashboard');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleNavigate = (nextRoute: NavRoute) => {
@@ -149,6 +175,10 @@ export default function App() {
     hardness: hardnessTrials.length,
   };
 
+  if (!userSession) {
+    return <WelcomePage onAuthenticated={handleAuthenticated} />;
+  }
+
   return (
     <div className="min-h-screen flex bg-slate-50 text-slate-900">
       <Sidebar
@@ -161,8 +191,10 @@ export default function App() {
 
       <div className="flex-1 flex flex-col min-w-0">
         <Header
+          userSession={userSession}
           profile={profile}
           onUpdateProfile={handleUpdateProfile}
+          onLogout={handleLogout}
           onOpenMobileMenu={() => setMobileMenuOpen(true)}
         />
 

@@ -1,0 +1,90 @@
+{
+  "entities": {
+    "UserRecord": {
+      "title": "UserRecord",
+      "description": "Registered Virtual Laboratory user record stored in the users collection with server timestamp.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Auto-generated Firestore document ID matching the document path ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "fullName": {
+          "type": "string",
+          "description": "Full name of the user.",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Normalized (trimmed, lowercased) email address of the user.",
+          "minLength": 5,
+          "maxLength": 120,
+          "pattern": "^[a-zA-Z0-9._%+\\-]+@[a-zA-Z0-9.\\-]+\\.[a-zA-Z]{2,}$"
+        },
+        "occupation": {
+          "type": "string",
+          "description": "Selected or custom occupation (Student, Faculty, Research Scholar, Lab Technician, or custom value).",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Firestore server timestamp recorded when the user registered."
+        }
+      },
+      "required": ["userId", "fullName", "email", "occupation", "createdAt"]
+    },
+    "UserEmailIndex": {
+      "title": "UserEmailIndex",
+      "description": "Privacy-preserving SHA-256 email index preventing duplicate registrations and supporting exact-email lookup without exposing raw emails or allowing collection listing.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Reference to the corresponding document ID in /users/{userId}.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "fullName": {
+          "type": "string",
+          "description": "Display name of the registered user.",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "occupation": {
+          "type": "string",
+          "description": "Occupation of the registered user.",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Firestore server timestamp matching the parent user record creation."
+        }
+      },
+      "required": ["userId", "fullName", "occupation", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserRecord"
+      },
+      "description": "Primary user registration records containing PII (email). Strictly write-once create-only for client SDKs; reads, lists, updates, and deletes are denied to unauthenticated clients to prevent PII leakage and overwrites."
+    },
+    "/userEmails/{emailHash}": {
+      "schema": {
+        "$ref": "#/entities/UserEmailIndex"
+      },
+      "description": "Deterministic SHA-256 email hash index for atomic duplicate-email prevention and exact-email returning-user lookup. No plaintext email is stored; listing, updating, and deleting are strictly denied."
+    }
+  }
+}

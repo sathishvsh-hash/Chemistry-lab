@@ -1,0 +1,103 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net: Default-deny all paths unless explicitly permitted below.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Reusable Validation Primitives (synchronized with firebase-blueprint.json)
+    // -------------------------------------------------------------------------
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string &&
+        id.size() >= 1 &&
+        id.size() <= 128 &&
+        id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidEmailHash(hash) {
+      return hash is string &&
+        hash.size() == 64 &&
+        hash.matches('^[a-f0-9]{64}$');
+    }
+
+    function isValidEmail(email) {
+      return email is string &&
+        email.size() >= 5 &&
+        email.size() <= 120 &&
+        email.matches('^[a-zA-Z0-9._%+\\-]+@[a-zA-Z0-9.\\-]+\\.[a-zA-Z]{2,}$');
+    }
+
+    function isValidFullName(name) {
+      return name is string &&
+        name.size() >= 2 &&
+        name.size() <= 100;
+    }
+
+    function isValidOccupation(occ) {
+      return occ is string &&
+        occ.size() >= 2 &&
+        occ.size() <= 80;
+    }
+
+    function isValidUserRecord(data, userId) {
+      return data.keys().hasAll(['userId', 'fullName', 'email', 'occupation', 'createdAt']) &&
+        data.keys().hasOnly(['userId', 'fullName', 'email', 'occupation', 'createdAt']) &&
+        data.userId is string &&
+        data.userId == userId &&
+        isValidId(data.userId) &&
+        isValidFullName(data.fullName) &&
+        isValidEmail(data.email) &&
+        isValidOccupation(data.occupation) &&
+        data.createdAt == request.time;
+    }
+
+    function isValidUserEmailIndex(data) {
+      return data.keys().hasAll(['userId', 'fullName', 'occupation', 'createdAt']) &&
+        data.keys().hasOnly(['userId', 'fullName', 'occupation', 'createdAt']) &&
+        isValidId(data.userId) &&
+        isValidFullName(data.fullName) &&
+        isValidOccupation(data.occupation) &&
+        data.createdAt == request.time;
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection: /users/{userId}
+    // Note: This app uses password-free registration (Name, Email, Occupation).
+    // Plaintext emails are stored here, so get/list/update/delete are STRICTLY
+    // DENIED to unauthenticated clients to prevent PII scraping & overwrites.
+    // For production with verified accounts, enable Firebase Authentication and
+    // restrict reads/updates to `request.auth != null && request.auth.uid == userId`.
+    // -------------------------------------------------------------------------
+    match /users/{userId} {
+      allow get: if false;
+      allow list: if false;
+      allow create: if isValidId(userId) && isValidUserRecord(incoming(), userId);
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection: /userEmails/{emailHash}
+    // Privacy-preserving SHA-256 email hash index (no plaintext email stored).
+    // - Allows exact-hash get for duplicate checks & returning-user lookup.
+    // - Strictly forbids list so emails/profiles cannot be enumerated.
+    // - Enforces atomic batch pairing with /users/{userId} via existsAfter().
+    // - Strictly forbids update/delete so existing accounts are never overwritten.
+    // -------------------------------------------------------------------------
+    match /userEmails/{emailHash} {
+      allow get: if isValidEmailHash(emailHash);
+      allow list: if false;
+      allow create: if isValidEmailHash(emailHash) &&
+        isValidUserEmailIndex(incoming()) &&
+        existsAfter(/databases/$(database)/documents/users/$(incoming().userId));
+      allow update: if false;
+      allow delete: if false;
+    }
+  }
+}
