@@ -1,0 +1,6 @@
+{
+  "name": "Remix ACT Engineering Chemistry Virtual Laboratory",
+  "description": "Interactive browser-based Engineering Chemistry Virtual Laboratory for volumetric and water-quality analysis (Acidity, Alkalinity, and EDTA Hardness) at Agni College of Technology, Chennai.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
