@@ -33,10 +33,10 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* Institutional Hero Overview */}
+      {/* Institutional Hero Overview + Welcome Video */}
       <div className="bg-white border border-slate-200 rounded-lg p-6">
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-          <div className="max-w-3xl">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div className="lg:col-span-7">
             <div className="text-xs text-slate-500">
               Agni College of Technology · Department of Science and Humanities · {profile.courseName}
             </div>
@@ -46,23 +46,40 @@ export const Dashboard: React.FC<DashboardProps> = ({
             <p className="text-sm text-slate-600 mt-2 leading-relaxed">
               Perform interactive burette titrations, monitor real-time pH and indicator transitions, analyze experimental observations, and compile institutional lab reports directly in your browser.
             </p>
+
+            <div className="flex flex-wrap items-center gap-2 mt-4">
+              <button
+                type="button"
+                onClick={() => onNavigate('reports')}
+                className="px-4 py-2 border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-medium rounded-md transition-colors whitespace-nowrap"
+              >
+                Lab Report Generator
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('resources')}
+                className="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white text-xs font-medium rounded-md transition-colors whitespace-nowrap"
+              >
+                Formula Sheet &amp; Theory
+              </button>
+            </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={() => onNavigate('reports')}
-              className="px-4 py-2 border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-medium rounded-md transition-colors whitespace-nowrap"
-            >
-              Lab Report Generator
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate('resources')}
-              className="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white text-xs font-medium rounded-md transition-colors whitespace-nowrap"
-            >
-              Formula Sheet &amp; Theory
-            </button>
+          <div className="lg:col-span-5">
+            <div className="overflow-hidden rounded-lg border border-slate-200 bg-[#0F2942] shadow-xs">
+              <video
+                src="/assets/aistudio/Untitled_Scene_12-18_16_51_24_20261218222710_fc3bc78b.mp4"
+                controls
+                playsInline
+                preload="metadata"
+                className="w-full aspect-video object-cover block"
+                aria-label="Welcome message from Dr. Sathish Vilvanathan, Department of Chemistry"
+              />
+            </div>
+            <div className="mt-2 flex items-center justify-between gap-2 text-[11px] text-slate-500">
+              <span className="font-medium text-[#0F2942]">Welcome Message · Dr. Sathish Vilvanathan</span>
+              <span className="shrink-0">Dept. of Chemistry</span>
+            </div>
           </div>
         </div>
 
