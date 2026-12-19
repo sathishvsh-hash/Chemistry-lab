@@ -1,33 +1,12 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { Beaker, Droplet, FlaskConical, ShieldCheck } from 'lucide-react';
+import { FlaskConical, ShieldCheck } from 'lucide-react';
 import { LabUserSession } from '../types/userTypes';
 import { RegistrationForm } from './RegistrationForm';
 
 interface WelcomePageProps {
   onAuthenticated: (session: LabUserSession) => void;
 }
-
-const LAB_MODULES = [
-  {
-    icon: FlaskConical,
-    code: 'EXP 01',
-    title: 'Acidity of Water',
-    desc: 'Volumetric acid-neutralization titration with real-time pH progression.',
-  },
-  {
-    icon: Droplet,
-    code: 'EXP 02',
-    title: 'Alkalinity of Water',
-    desc: 'Dual-indicator P and T titration with 5-case ionic speciation.',
-  },
-  {
-    icon: Beaker,
-    code: 'EXP 03',
-    title: 'Hardness of Water',
-    desc: 'EDTA complexometric titration at buffered pH 10 using EBT indicator.',
-  },
-];
 
 export const WelcomePage: React.FC<WelcomePageProps> = ({ onAuthenticated }) => {
   return (
@@ -76,31 +55,6 @@ export const WelcomePage: React.FC<WelcomePageProps> = ({ onAuthenticated }) => 
               <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-xl">
                 Please provide your basic information to access the digital laboratory and perform interactive experiments.
               </p>
-            </div>
-
-            <div className="space-y-3 pt-2 border-t border-slate-100">
-              {LAB_MODULES.map((mod) => {
-                const Icon = mod.icon;
-                return (
-                  <div
-                    key={mod.code}
-                    className="flex items-start gap-3.5 p-3 rounded-lg bg-slate-50/80 border border-slate-200/70"
-                  >
-                    <div className="w-8 h-8 rounded-md bg-white border border-slate-200 text-teal-700 flex items-center justify-center shrink-0 mt-0.5">
-                      <Icon className="w-4 h-4" />
-                    </div>
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span className="text-[10px] font-mono font-semibold text-teal-700">
-                          {mod.code}
-                        </span>
-                        <h2 className="text-xs font-semibold text-[#0F2942]">{mod.title}</h2>
-                      </div>
-                      <p className="text-xs text-slate-600 mt-0.5 leading-relaxed">{mod.desc}</p>
-                    </div>
-                  </div>
-                );
-              })}
             </div>
           </motion.div>
 
